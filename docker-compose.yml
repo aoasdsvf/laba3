@@ -1,0 +1,27 @@
+version: "3.9"
+
+services:
+  redis:
+    image: "redis:6.2.6-alpine"
+    restart: unless-stopped
+
+  web:
+    image: "local/web"
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+    volumes:
+      - .:/code  # Пробрасываем текущую папку на хосте в папку /code внутри контейнера
+    ports:
+      - "5000:5000" # Пробрасываем порт 5000 из контейнера на порт 5000 локальной машины
+    depends_on:      # Добавим явное указание зависимости, чтобы web ждал запуска redis
+      - redis
+
+networks:
+  default:
+    name: my-compose-network
+    driver: bridge
+    ipam:
+      driver: default
+      config:
+        - subnet: 172.80.0.0/24
